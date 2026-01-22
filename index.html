@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blooming Sunflower</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B4E7CE 100%);
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+        }
+
+        .stem {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 0;
+            background: linear-gradient(to right, #2d5016, #5a9c35, #2d5016);
+            border-radius: 7px;
+            animation: growStem 2s ease-out forwards;
+        }
+
+        .leaf {
+            position: absolute;
+            width: 70px;
+            height: 35px;
+            background: linear-gradient(to right, #4a7c2c, #5a9c35);
+            border-radius: 0 100% 100% 0;
+            opacity: 0;
+            box-shadow: inset -5px 0 10px rgba(0,0,0,0.2);
+        }
+
+        .leaf.left {
+            left: calc(50% - 6px);
+            top: 55%;
+            transform-origin: right center;
+            transform: translateX(0) rotate(0deg) scaleX(0);
+            animation: growLeafLeft 1s ease-out 1.5s forwards;
+        }
+
+        .leaf.right {
+            right: calc(50% - 6px);
+            top: 65%;
+            transform-origin: left center;
+            transform: rotate(180deg) translateX(0) rotate(0deg) scaleX(0);
+            animation: growLeafRight 1s ease-out 1.7s forwards;
+        }
+
+        .flower {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 300px;
+        }
+
+        .center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle at 35% 35%, #8B6914, #654321);
+            border-radius: 50%;
+            animation: bloomCenter 1s ease-out 2s forwards;
+            z-index: 10;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.5);
+        }
+
+        .center::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-image: 
+                radial-gradient(circle at 20% 25%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 45% 30%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 70% 35%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 30% 50%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 55% 55%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 75% 60%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 25% 75%, transparent 2px, #654321 2px, transparent 3px),
+                radial-gradient(circle at 50% 80%, transparent 2px, #654321 2px, transparent 3px);
+            background-size: 100% 100%;
+        }
+
+        .petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50px;
+            height: 0;
+            background: linear-gradient(to bottom, #FFD700 0%, #FDB813 50%, #FF8C00 100%);
+            border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+            box-shadow: inset 0 0 15px rgba(255,140,0,0.5), 0 2px 5px rgba(0,0,0,0.2);
+            transform-origin: 25px 0;
+            opacity: 0;
+        }
+
+        .petal:nth-child(1) { transform: translate(-25px, 0) rotate(0deg); animation: growPetal 1.2s ease-out 2.5s forwards; }
+        .petal:nth-child(2) { transform: translate(-25px, 0) rotate(45deg); animation: growPetal 1.2s ease-out 2.6s forwards; }
+        .petal:nth-child(3) { transform: translate(-25px, 0) rotate(90deg); animation: growPetal 1.2s ease-out 2.7s forwards; }
+        .petal:nth-child(4) { transform: translate(-25px, 0) rotate(135deg); animation: growPetal 1.2s ease-out 2.8s forwards; }
+        .petal:nth-child(5) { transform: translate(-25px, 0) rotate(180deg); animation: growPetal 1.2s ease-out 2.9s forwards; }
+        .petal:nth-child(6) { transform: translate(-25px, 0) rotate(225deg); animation: growPetal 1.2s ease-out 3.0s forwards; }
+        .petal:nth-child(7) { transform: translate(-25px, 0) rotate(270deg); animation: growPetal 1.2s ease-out 3.1s forwards; }
+        .petal:nth-child(8) { transform: translate(-25px, 0) rotate(315deg); animation: growPetal 1.2s ease-out 3.2s forwards; }
+        .petal:nth-child(9) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(22.5deg); animation: growPetalSmall 1.2s ease-out 3.3s forwards; }
+        .petal:nth-child(10) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(67.5deg); animation: growPetalSmall 1.2s ease-out 3.4s forwards; }
+        .petal:nth-child(11) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(112.5deg); animation: growPetalSmall 1.2s ease-out 3.5s forwards; }
+        .petal:nth-child(12) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(157.5deg); animation: growPetalSmall 1.2s ease-out 3.6s forwards; }
+        .petal:nth-child(13) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(202.5deg); animation: growPetalSmall 1.2s ease-out 3.7s forwards; }
+        .petal:nth-child(14) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(247.5deg); animation: growPetalSmall 1.2s ease-out 3.8s forwards; }
+        .petal:nth-child(15) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(292.5deg); animation: growPetalSmall 1.2s ease-out 3.9s forwards; }
+        .petal:nth-child(16) { width: 45px; transform-origin: 22.5px 0; transform: translate(-22.5px, 0) rotate(337.5deg); animation: growPetalSmall 1.2s ease-out 4.0s forwards; }
+
+        .envelope-scene {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 200px;
+            perspective: 1000px;
+            opacity: 0;
+            animation: fadeInEnvelope 1s ease 5.5s forwards;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f5dc 0%, #e8e8d0 100%);
+            border: 2px solid #d4d4b8;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-radius: 3px;
+            z-index: 1;
+        }
+
+        .envelope-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f5dc 0%, #e8e8d0 100%);
+            border: 2px solid #d4d4b8;
+            z-index: 4;
+            pointer-events: none;
+            border-radius: 3px;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #e8e8d0;
+            transform-origin: top center;
+            z-index: 7;
+            transition: transform 1s ease;
+            cursor: pointer;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+
+        .flap::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: -150px;
+            width: 300px;
+            height: 100px;
+            border: 2px solid #d4d4b8;
+            border-bottom: none;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(-180deg);
+        }
+
+        .stamp {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #d4d4b8;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 8;
+        }
+
+        .stamp-flower {
+            position: relative;
+            width: 36px;
+            height: 36px;
+        }
+
+        .stamp-petal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10px;
+            height: 16px;
+            background: linear-gradient(to bottom, #FFD700, #FFA500);
+            border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%;
+            transform-origin: 5px 0;
+        }
+
+        .stamp-petal:nth-child(1) { transform: translate(-5px, 0) rotate(0deg) translate(0, -13px); }
+        .stamp-petal:nth-child(2) { transform: translate(-5px, 0) rotate(45deg) translate(0, -13px); }
+        .stamp-petal:nth-child(3) { transform: translate(-5px, 0) rotate(90deg) translate(0, -13px); }
+        .stamp-petal:nth-child(4) { transform: translate(-5px, 0) rotate(135deg) translate(0, -13px); }
+        .stamp-petal:nth-child(5) { transform: translate(-5px, 0) rotate(180deg) translate(0, -13px); }
+        .stamp-petal:nth-child(6) { transform: translate(-5px, 0) rotate(225deg) translate(0, -13px); }
+        .stamp-petal:nth-child(7) { transform: translate(-5px, 0) rotate(270deg) translate(0, -13px); }
+        .stamp-petal:nth-child(8) { transform: translate(-5px, 0) rotate(315deg) translate(0, -13px); }
+
+        .stamp-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 11px;
+            height: 11px;
+            background: radial-gradient(circle, #8B6914, #654321);
+            border-radius: 50%;
+        }
+
+        .address {
+            position: absolute;
+            top: 85px;
+            left: 35px;
+            font-size: 12px;
+            color: #333;
+            line-height: 1.5;
+            z-index: 5;
+            font-family: 'Georgia', serif;
+        }
+
+        .paper-edge {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 240px;
+            height: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            z-index: 2;
+            transition: all 1s ease 0.5s;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .envelope.open .paper-edge {
+            height: 30px;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 0;
+            background: white;
+            border: 1px solid #ddd;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            padding: 0 20px;
+            box-sizing: border-box;
+            z-index: 3;
+            overflow: hidden;
+            transition: all 1s ease 0.8s;
+            font-family: 'Georgia', serif;
+        }
+
+        .envelope.open .letter {
+            height: 180px;
+            padding: 20px;
+        }
+
+        .letter-content {
+            font-size: 11px;
+            color: #333;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 0.5s ease 1.5s;
+        }
+
+        .envelope.open .letter-content {
+            opacity: 1;
+        }
+
+        .letter-content h2 {
+            margin: 0 0 10px 0;
+            color: #8B6914;
+            font-size: 14px;
+        }
+
+        .letter-content p {
+            margin: 0 0 8px 0;
+        }
+
+        .signature {
+            margin-top: 12px;
+            font-style: italic;
+            text-align: right;
+            font-size: 10px;
+        }
+
+        @keyframes growStem { to { height: 350px; } }
+        @keyframes growLeafLeft {
+            0% { transform: translateX(0) rotate(0deg) scaleX(0); opacity: 0; }
+            100% { transform: translateX(0) rotate(-45deg) scaleX(1); opacity: 1; }
+        }
+        @keyframes growLeafRight {
+            0% { transform: rotate(180deg) translateX(0) rotate(0deg) scaleX(0); opacity: 0; }
+            100% { transform: rotate(180deg) translateX(0) rotate(-45deg) scaleX(1); opacity: 1; }
+        }
+        @keyframes bloomCenter {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            60% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes growPetal {
+            0% { height: 0; opacity: 0; }
+            100% { height: 90px; opacity: 1; }
+        }
+        @keyframes growPetalSmall {
+            0% { height: 0; opacity: 0; }
+            100% { height: 80px; opacity: 1; }
+        }
+        @keyframes fadeInEnvelope {
+            from { opacity: 0; transform: translateX(-50%) scale(0.8); }
+            to { opacity: 1; transform: translateX(-50%) scale(1); }
+        }
+
+        .button-container {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(to bottom, #5a9c35, #4a7c2c);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #4a7c2c, #3d6624);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+        }
+
+        .envelope-instructions {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #333;
+            font-size: 11px;
+            opacity: 0;
+            animation: fadeInText 1s ease 6.5s forwards;
+            font-family: 'Georgia', serif;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeInText { to { opacity: 1; } }
+
+        .paper-banner {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 320px;
+            background: linear-gradient(135deg, #f5f5dc 0%, #e8e8d0 100%);
+            padding: 15px 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 2px solid #d4d4b8;
+            text-align: center;
+            font-family: 'Georgia', serif;
+            font-size: 18px;
+            color: #333;
+            opacity: 0;
+            z-index: 20;
+            transition: all 0.8s ease;
+        }
+
+        .paper-banner::before,
+        .paper-banner::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .paper-banner::before {
+            left: -20px;
+            border-width: 24px 20px 24px 0;
+            border-color: transparent #e8e8d0 transparent transparent;
+        }
+
+        .paper-banner::after {
+            right: -20px;
+            border-width: 24px 0 24px 20px;
+            border-color: transparent transparent transparent #e8e8d0;
+        }
+
+        .paper-banner.show {
+            transform: translateX(-50%) scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="sunflowerContainer">
+        <div class="stem"></div>
+        <div class="leaf left"></div>
+        <div class="leaf right"></div>
+        <div class="flower">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="center"></div>
+        </div>
+
+        <div class="envelope-scene">
+            <div class="envelope" id="envelope">
+                <div class="envelope-back"></div>
+                
+                <div class="paper-edge"></div>
+                
+                <div class="letter">
+                    <div class="letter-content">
+                        <h2>Dear Kylieeee,</h2>
+                        <p>Like a sunflower turning toward the sun, I wanted to reach out and brighten your day.</p>
+                        <p>May your days be filled with warmth and sunshine, just like the golden petals of a sunflower in full bloom.</p>
+                        <div class="signature">
+                            With warm regards,<br>
+                            Your Friend
+                        </div>
+                    </div>
+                </div>
+
+                <div class="envelope-front"></div>
+
+                <div class="flap" onclick="openEnvelope()"></div>
+                
+                <div class="stamp">
+                    <div class="stamp-flower">
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-petal"></div>
+                        <div class="stamp-center"></div>
+                    </div>
+                </div>
+
+                <div class="address">
+                    To: Kylieeee<br>
+                    My Bebiiii<br>
+                    Wo Ai Ni
+                </div>
+            </div>
+            
+            <div class="envelope-instructions">Click the envelope to open</div>
+        </div>
+        
+        <div class="paper-banner" id="banner">Can you be my valentines date?</div>
+    </div>
+
+    <div class="button-container">
+        <button onclick="replay()">🌻 Replay Animation</button>
+    </div>
+
+    <script>
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const banner = document.getElementById('banner');
+            envelope.classList.add('open');
+            setTimeout(() => {
+                banner.classList.add('show');
+            }, 500);
+        }
+
+        function replay() {
+            const container = document.getElementById('sunflowerContainer');
+            const clone = container.cloneNode(true);
+            container.parentNode.replaceChild(clone, container);
+        }
+    </script>
+</body>
+</html>
